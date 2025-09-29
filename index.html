@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kick Clips Player Random</title>
+<style>
+  body {
+    margin: 0;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+</style>
+</head>
+<body>
+
+<video id="kickClips" autoplay muted playsinline controls></video>
+
+<script>
+// Usuario Kick
+const nickname = "cristorata7";
+
+// Endpoint que devuelve los clips
+const apiURL = `https://mrboostlive.com/kick/clips/api.php?nickname=${nickname}`;
+
+const player = document.getElementById('kickClips');
+let clips = [];
+
+// Traer la lista de clips
+async function fetchClips() {
+  try {
+    const res = await fetch(apiURL);
+    const data = await res.json();
+    // Filtra solo mp4 válidos
+    clips = data.filter(c => c.url && c.url.endsWith(".mp4"));
+    if (clips.length > 0) {
+      playRandomClip();
+    } else {
+      console.log("No se encontraron clips");
+    }
+  } catch (err) {
+    console.error("Error cargando clips:", err);
+  }
+}
+
+// Reproduce un clip aleatorio
+function playRandomClip() {
+  if (clips.length === 0) return;
+  const randomIndex = Math.floor(Math.random() * clips.length);
+  const clip = clips[randomIndex];
+  player.src = clip.url;
+  player.play().catch(err => console.error(err));
+}
+
+// Cuando termine un clip → siguiente aleatorio
+player.addEventListener('ended', playRandomClip);
+
+// Primera carga
+fetchClips();
+
+// Opcional: refrescar lista cada 5 min para clips nuevos
+setInterval(fetchClips, 5 * 60 * 1000);
+</script>
+
+</body>
+</html>
